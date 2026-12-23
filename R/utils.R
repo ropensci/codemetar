@@ -144,25 +144,23 @@ dot_to_package <- function(pkg = ".") {
     # https://github.com/r-lib/rprojroot/blob/master/R/root.R#L115:
     .max_depth <- 10L
 
-    files <- c("DESCRIPTION", "NAMESPACE", "man", "R")
-
-    if (pkg == "." | !all(files %in% list.files(pkg))) {
+    if (pkg == "." | !is_package(pkg)) {
 
         pkg <- normalizePath(pkg)
 
-        if (!all(files %in% list.files(pkg))) {
+        if (!is_package(pkg)) {
 
             for (i in seq_len(.max_depth)) {
 
                 pkg <- normalizePath(file.path(pkg, ".."))
 
-                if (all(files %in% list.files(pkg)))
+                if (is_package(pkg))
                     return(pkg)
             }
         }
     }
 
-    if (!all(files %in% list.files(pkg)))
+    if (!is_package(pkg))
         stop("Unable to find root directory of an R package")
 
     return(pkg)
@@ -171,7 +169,7 @@ dot_to_package <- function(pkg = ".") {
 # is_package: helper to find whether a path is a package project ---------------
 is_package <- function(path) {
 
-  all(c("DESCRIPTION", "NAMESPACE", "man", "R") %in% dir(path))
+  all(c("DESCRIPTION", "NAMESPACE") %in% dir(path))
 }
 
 # set_element ----------------------------------------------

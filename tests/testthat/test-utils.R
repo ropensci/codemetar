@@ -28,8 +28,25 @@ testthat::test_that("example_file works", {
 })
 
 testthat::test_that("dot_to_package", {
-  p0 <- get_root_path("desc")
-  withr::local_dir(new = file.path(p0, "R"))
-  testthat::expect_error(dot_to_package("."),
-                         "Unable to find root directory")
+  non_pkg_dir <- withr::local_tempdir()
+  withr::with_dir(non_pkg_dir, {
+    testthat::expect_error(dot_to_package("."),
+                           "Unable to find root directory")
+  })
+
+  pkg_dir <- withr::local_tempdir()
+  file.create(file.path(pkg_dir, c("DESCRIPTION", "NAMESPACE")))
+  sub_dir <- file.path(pkg_dir, "vignettes")
+  dir.create(sub_dir)
+
+  testthat::expect_true(is_package(pkg_dir))
+  testthat::expect_false(is_package(non_pkg_dir))
+  testthat::expect_identical(
+    withr::with_dir(pkg_dir, dot_to_package(".")),
+    normalizePath(pkg_dir)
+  )
+  testthat::expect_identical(
+    withr::with_dir(sub_dir, dot_to_package(".")),
+    normalizePath(pkg_dir)
+  )
 })
